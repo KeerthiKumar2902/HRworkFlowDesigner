@@ -19,18 +19,31 @@ The HR Workflow Designer is a robust, interactive, and production-ready drag-and
 ## Architecture & Tech Stack
 * **Framework:** **React + Vite** - Chosen for lightning-fast Hot Module Replacement (HMR) and optimized, minified production builds.
 * **Graph Engine:** **React Flow** - Powers the core node-based visual interface, custom SVG edge routing, and viewport controls (zoom, pan, minimap).
-* **State Management:** **Zustand** - Chosen for its boilerplate-free, hook-based API. Zustand serves as the centralized brain of the application. The UI controls, Canvas engine, validation logic, and the snapshot-based Undo/Redo history stack are entirely decoupled. This ensures high performance and predictable state mutations without prop-drilling or React Context performance bottlenecks.
+* **State Management:** **Zustand** - Chosen for its boilerplate-free, hook-based API. Zustand serves as the centralized brain of the application. The UI controls, Canvas engine, validation logic, and the snapshot-based Undo/Redo history stack are entirely decoupled.
 * **Layout Mathematics:** **Dagre.js** - Calculates physical X/Y coordinates for directed acyclic graphs based on node dimensions and edges.
 * **Styling:** **Tailwind CSS** - Utilized for enterprise-grade, responsive styling. Global CSS variables override root rem values (`font-size: 14.4px`) to establish a dense, highly professional UI scale at 100% zoom. `lucide-react` is used for lightweight SVG iconography.
 
 ## Design Decisions & Assumptions
-1. **Decoupling State from Canvas Components:** The entire workflow state (nodes, edges, nodeTemplates, history stack) lives in a centralized Zustand store rather than React Flow's local component state. This architectural decision ensures that features like JSON Export, Sandbox Simulation, and Undo/Redo work globally and reliably regardless of which UI component triggers them.
-2. **Explicit Bezier Math for Dynamic Layouts:** When switching between Horizontal and Vertical layouts, the application uses Dagre to calculate new positions, but immediately overrides the `sourcePosition` and `targetPosition` of every single node object in the store. This forces React Flow's internal math engine to seamlessly redraw the SVG bezier curves perfectly aligned to the new layout orientation, preventing visual bugs.
-3. **Optimized Undo/Redo Snapshots:** Instead of pushing a history state on every single keystroke in the config panel, snapshots are strategically taken `onNodeDragStop` and `onBlur`. This prevents history stack flooding and ensures memory efficiency.
 
-## What I Would Add With More Time
-* **Backend Database Integration:** Move beyond local JSON import/export and the mock Sandbox API by integrating a REST or GraphQL backend (e.g., Supabase, Firebase, or Node/Express/PostgreSQL) to persist templates and active workflow execution logs.
-* **Real-time Multiplayer Collaboration:** Implement CRDTs (Conflict-free Replicated Data Types) via WebSockets (e.g., Yjs or Socket.io) to allow multiple administrators to edit, connect, and comment on the same workflow graph simultaneously with live cursors.
+1. **Zustand over React Context API:**
+   * **The Problem:** The React Context API inherently triggers a cascading re-render of all consuming components whenever any value inside the provider changes. In a highly interactive graph where the X/Y coordinates of nodes update on every pixel drag, the Context API would cause devastating rendering bottlenecks. 
+   * **The Solution:** Zustand allows for granular, selector-based subscriptions. Only the specific component tied to a state slice (e.g., a node's title in the sidebar) re-renders when that slice mutates, completely bypassing wasteful renders of the massive canvas and preserving buttery-smooth 60FPS drag-and-drop interactions.
+
+2. **Decoupling State from the React Flow Engine:**
+   * React Flow can maintain its own internal node/edge state. However, I explicitly lifted this state out into the global Zustand store. This architectural decision guarantees that features sitting completely outside the canvas—such as the Sidebar's Node Configuration Panel, the JSON Export serialization logic, and the Sandbox Timeline Simulation—all pull from a single, reliable Source of Truth. The canvas becomes a pure visual representation of the data, rather than the owner of the data.
+
+3. **Explicit Bezier Math for Dynamic Layouts:**
+   * When seamlessly switching the entire UI between Horizontal and Vertical layouts, React Flow's default edge routing algorithm struggles to correctly interpret the physical constraints of our custom connection handles. By calculating the directed graph using `Dagre.js`, and subsequently forcibly overriding the `sourcePosition` and `targetPosition` strings within the node objects before passing them to the canvas, we provide absolute mathematical clarity to React Flow's internal SVG path generator. This prevents jagged, overlapping, or looping edges.
+
+4. **Event-Driven Undo/Redo History Optimization:**
+   * A traditional history stack blindly pushes state on every mutation. In a form-heavy configuration panel, this means capturing massive graph state snapshots on every single keystroke. To prevent memory flooding and browser lag, the stack architecture selectively takes deep-clone snapshots only on critical semantic events: `onNodeDragStop` (after a physical movement completes), `onConnect` (when a new relationship forms), and `onBlur` (when a user finishes typing in an input).
+
+## What I Would Add With More Time (Future Work)
+
+* **Backend Database Integration & Authentication:** Move beyond client-side JSON export by integrating a cloud backend (e.g., Node.js with PostgreSQL or Supabase). This would allow for RBAC (Role-Based Access Control) to restrict workflow creation strictly to HR Admins, while allowing standard employees to merely view or execute assigned workflows.
+* **Real-time Multiplayer Collaboration:** Implementing CRDTs (Conflict-free Replicated Data Types) via WebSockets (e.g., Yjs combined with React Flow). This would upgrade the canvas into a multiplayer environment similar to Figma or Miro, allowing multiple HR specialists to collaboratively design, connect, and annotate a single workflow graph simultaneously, complete with live cursors.
+* **Server-side Orchestration Engine:** Currently, the Sandbox simulates the workflow locally. In a true enterprise environment, this visual graph would be parsed by a backend orchestration engine (like Temporal or AWS Step Functions). I would build a robust webhook execution layer where "Automated Nodes" fire live API requests (e.g., triggering a Slack notification, provisioning a Google Workspace account, or sending an HTTP request to Workday) when a real-world workflow reaches that node.
+* **Sub-Workflows & Nested Graphs:** As enterprise processes grow highly complex, the visual canvas can become cluttered. Building the ability to "Group" nodes or abstract an entire sequence into a single "Sub-Workflow" node would drastically improve UX. Double-clicking the node would drill the user down into an isolated, nested canvas.
 
 ## How to Run Locally
 
