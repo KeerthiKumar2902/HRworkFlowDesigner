@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    /* Scales every single Tailwind rem class down to 90% */
+    font-size: 14.4px; 
+  }
   body {
     @apply antialiased text-gray-900 bg-gray-50;
   }
