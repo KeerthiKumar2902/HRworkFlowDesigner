@@ -1,0 +1,154 @@
+{
+  "workflowName": "Enterprise_Onboarding_Flow",
+  "nodes": [
+    {
+      "id": "start-1",
+      "type": "start",
+      "position": {
+        "x": 50,
+        "y": 150
+      },
+      "data": {
+        "title": "Employee Hired",
+        "label": "Start",
+        "metadata": [
+          {
+            "key": "Department",
+            "value": "Engineering"
+          },
+          {
+            "key": "Role",
+            "value": "Senior Developer"
+          },
+          {
+            "key": "Location",
+            "value": "Remote (US)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "task-1",
+      "type": "task",
+      "position": {
+        "x": 300,
+        "y": 50
+      },
+      "data": {
+        "title": "IT Equipment Provisioning",
+        "label": "Task",
+        "description": "Order and configure a new MacBook Pro, monitor, and accessories for the new hire.",
+        "assignee": "IT Ops Team",
+        "dueDate": "2026-05-01"
+      }
+    },
+    {
+      "id": "task-2",
+      "type": "task",
+      "position": {
+        "x": 300,
+        "y": 250
+      },
+      "data": {
+        "title": "HR Paperwork & Benefits",
+        "label": "Task",
+        "description": "Ensure I-9, tax forms, and benefits enrollment are completed in Workday.",
+        "assignee": "HR Generalist",
+        "dueDate": "2026-04-28"
+      }
+    },
+    {
+      "id": "approval-1",
+      "type": "approval",
+      "position": {
+        "x": 600,
+        "y": 150
+      },
+      "data": {
+        "title": "Manager System Access Review",
+        "label": "Approval",
+        "approverRole": "Engineering Manager",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "automated-1",
+      "type": "automated",
+      "position": {
+        "x": 900,
+        "y": 150
+      },
+      "data": {
+        "title": "Send Welcome Email Series",
+        "label": "Automated Action",
+        "action": "send_email"
+      }
+    },
+    {
+      "id": "task-3",
+      "type": "task",
+      "position": {
+        "x": 1200,
+        "y": 150
+      },
+      "data": {
+        "title": "First Day Orientation",
+        "label": "Task",
+        "description": "Schedule a 1:1 welcome meeting and virtual team lunch.",
+        "assignee": "Hiring Manager",
+        "dueDate": "2026-05-05"
+      }
+    },
+    {
+      "id": "end-1",
+      "type": "end",
+      "position": {
+        "x": 1500,
+        "y": 150
+      },
+      "data": {
+        "title": "Onboarding Complete",
+        "label": "End",
+        "endMessage": "The employee is fully equipped and trained.",
+        "summaryFlag": true
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-start1-task1",
+      "source": "start-1",
+      "target": "task-1"
+    },
+    {
+      "id": "e-start1-task2",
+      "source": "start-1",
+      "target": "task-2"
+    },
+    {
+      "id": "e-task1-app1",
+      "source": "task-1",
+      "target": "approval-1"
+    },
+    {
+      "id": "e-task2-app1",
+      "source": "task-2",
+      "target": "approval-1"
+    },
+    {
+      "id": "e-app1-auto1",
+      "source": "approval-1",
+      "target": "automated-1"
+    },
+    {
+      "id": "e-auto1-task3",
+      "source": "automated-1",
+      "target": "task-3"
+    },
+    {
+      "id": "e-task3-end1",
+      "source": "task-3",
+      "target": "end-1"
+    }
+  ]
+}
